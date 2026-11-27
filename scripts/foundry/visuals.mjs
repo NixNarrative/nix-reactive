@@ -40,7 +40,14 @@ export class PortraitVisuals {
     Hooks.on("canvasReady", () => this.scan());
     Hooks.on("canvasTearDown", () => this.clear({restore: false}));
     Hooks.on("drawToken", token => this.track(token));
-    Hooks.on("destroyToken", token => this.untrack(token.id, {restore: false, token}));
+    Hooks.on("destroyToken", token => {
+      // Token Config draws a preview token that shares the real token's id. Destroying that preview (closing or
+      // saving the config) must not drop the real portrait, or it freezes in whatever state it was last in.
+      if ( token?.isPreview ) return;
+      const entry = this.entries.get(token?.id);
+      if ( !entry || (entry.token !== token) ) return;
+      this.untrack(token.id, {restore: false, token});
+    });
     Hooks.on("refreshToken", token => this.#applyNow(token));
     Hooks.on("updateToken", (doc, changes) => {
       const flagsChanged = foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)

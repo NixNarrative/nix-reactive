@@ -15,6 +15,8 @@ export const SETTINGS = Object.freeze({
   BOUNCE_MODE: "bounceMode",
   BOUNCE_STRENGTH: "bounceStrength",
   BOUNCE_SPEED: "bounceSpeed",
+  DISCORD_IDS: "discordIds",
+  RELAY_FALLBACK: "relayFallbackMic",
   // client
   DISABLE_FOR_ME: "disableForMe",
   MIC_SENSITIVITY: "micSensitivity",

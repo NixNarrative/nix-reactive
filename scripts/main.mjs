@@ -5,14 +5,17 @@ import {SourceController, SourceRegistry, SpeakingSource} from "./core/sources.m
 import {SpeakingManager} from "./core/speaking-manager.mjs";
 import {FoundryAVSource} from "./sources/foundry-av.mjs";
 import {MicSource} from "./sources/mic.mjs";
+import {DiscordRelaySource} from "./sources/discord-relay.mjs";
 import {PortraitVisuals} from "./foundry/visuals.mjs";
 import {activateTokenConfigHooks} from "./foundry/token-config.mjs";
 import {buildApi} from "./api.mjs";
+import {BackgroundTicker} from "./foundry/bg-ticker.mjs";
 
 Hooks.once("init", () => {
   const registry = new SourceRegistry();
   registry.register(FoundryAVSource);
   registry.register(MicSource);
+  registry.register(DiscordRelaySource);
   runtime.registry = registry;
 
   const module = game.modules.get(MODULE_ID);
@@ -50,7 +53,16 @@ Hooks.once("ready", () => {
   runtime.manager = manager;
 
   // Foundry's server forwards module socket messages as (data, senderUserId); it sets the sender itself.
-  game.socket.on(SOCKET_NAME, (msg, senderId) => manager.receive(msg, senderId));
+  game.socket.on(SOCKET_NAME, (msg, senderId) => {
+    if ( (typeof msg?.type === "string") && msg.type.startsWith("relay-") ) return runtime.relay?.receiveSocket(msg, senderId);
+    manager.receive(msg, senderId);
+  });
+  Hooks.on("userConnected", (user, connected) => {
+    if ( !connected ) runtime.relay?.forgetUser(user.id);
+  });
+
+  // Keepalive for our own speakers + timeout for silent remote speakers (worker timer: not throttled when hidden).
+  runtime.ticker = new BackgroundTicker(250, () => manager.tick()).start();
 
   runtime.visuals = new PortraitVisuals(manager);
   runtime.visuals.activateHooks();

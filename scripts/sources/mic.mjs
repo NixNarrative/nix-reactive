@@ -3,6 +3,7 @@ import {SpeakingSource} from "../core/sources.mjs";
 import {SpeakingDetector, sensitivityToThresholdDb} from "../core/speaking-detector.mjs";
 import {MicMonitor} from "../audio/mic-monitor.mjs";
 import {runtime} from "../runtime.mjs";
+import {BackgroundTicker} from "../foundry/bg-ticker.mjs";
 
 export const MIC_ATTACK_MS = 60;
 
@@ -34,13 +35,28 @@ export class MicSource extends SpeakingSource {
       }
     });
     this._unload = () => this.detector.reset();
+    // Stall guard: no level samples for ~1 s while speaking (worklet stalled, device lost, context suspended).
+    this._stallTicker = new BackgroundTicker(250, () => {
+      if ( this.detector.checkStall(performance.now()) ) debug("mic stalled: forced stop");
+    });
   }
 
   get muted() {
     return game.settings.get(MODULE_ID, SETTINGS.MIC_MUTED);
   }
 
+  /** For the Mic setup window. */
+  get status() {
+    return {
+      running: !!this.monitor?.running,
+      suspended: !!this.monitor?.suspended,
+      speaking: this.detector.speaking,
+      muted: this.muted
+    };
+  }
+
   async start() {
+    this._stallTicker.start();
     runtime.onMicSettingsChanged = () => {
       this.detector.configure(micDetectorOptions());
       if ( this.muted ) this.detector.reset();
@@ -51,6 +67,7 @@ export class MicSource extends SpeakingSource {
   }
 
   async stop() {
+    this._stallTicker.stop();
     window.removeEventListener("beforeunload", this._unload);
     runtime.onMicSettingsChanged = null;
     runtime.onMicDeviceChanged = null;

@@ -1,6 +1,7 @@
 import {MODULE_ID, SETTINGS} from "./constants.mjs";
 import {runtime} from "./runtime.mjs";
 import {MicSetupApp} from "./apps/mic-setup.mjs";
+import {DiscordLinkingApp} from "./apps/discord-linking.mjs";
 
 const L = key => `NIXREACTIVE.Settings.${key}`;
 
@@ -15,6 +16,19 @@ export function registerSettings(registry) {
     name: L("Source.Name"), hint: L("Source.Hint"),
     scope: "world", config: true, type: String, default: "mic", choices,
     onChange: value => runtime.controller?.activate(value)
+  });
+  game.settings.registerMenu(MODULE_ID, "discordLinking", {
+    name: L("DiscordLinking.Name"), label: L("DiscordLinking.Label"), hint: L("DiscordLinking.Hint"),
+    icon: "fa-brands fa-discord", type: DiscordLinkingApp, restricted: true
+  });
+  reg(S.DISCORD_IDS, {
+    scope: "world", config: false, type: Object, default: {},
+    onChange: () => runtime.relay?.onFallbackSettingChanged()
+  });
+  reg(S.RELAY_FALLBACK, {
+    name: L("RelayFallback.Name"), hint: L("RelayFallback.Hint"),
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: () => runtime.relay?.onFallbackSettingChanged()
   });
   reg(S.IDLE_BRIGHTNESS, {
     name: L("IdleBrightness.Name"), hint: L("IdleBrightness.Hint"),
@@ -50,12 +64,12 @@ export function registerSettings(registry) {
   });
   reg(S.MIC_SENSITIVITY, {
     name: L("MicSensitivity.Name"), hint: L("MicSensitivity.Hint"),
-    scope: "client", config: true, type: Number, default: 60, range: {min: 0, max: 100, step: 1},
+    scope: "client", config: false, type: Number, default: 60, range: {min: 0, max: 100, step: 1},
     onChange: () => runtime.onMicSettingsChanged?.()
   });
   reg(S.MIC_RELEASE_MS, {
     name: L("MicReleaseMs.Name"), hint: L("MicReleaseMs.Hint"),
-    scope: "client", config: true, type: Number, default: 320, range: {min: 150, max: 800, step: 10},
+    scope: "client", config: false, type: Number, default: 320, range: {min: 150, max: 800, step: 10},
     onChange: () => runtime.onMicSettingsChanged?.()
   });
   reg(S.MIC_DEVICE, {

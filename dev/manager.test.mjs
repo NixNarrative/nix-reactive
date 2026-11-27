@@ -7,13 +7,14 @@ const USERS = {gm: true, nethtari: false, bob: false};
 const isGM = id => USERS[id] === true;
 
 /** A fake Foundry world: several clients joined by a fake module socket (never echoes to the sender). */
-function makeWorld(activeSource="mic") {
+function makeWorld(activeSource="mic", clock={t: 0}) {
   const clients = {};
   for ( const id of Object.keys(USERS) ) {
     const sent = [];
     const mgr = new SpeakingManager({
       selfId: () => id,
       isGM,
+      now: () => clock.t,
       userExists: u => u in USERS,
       send: msg => {
         sent.push(msg);
@@ -197,6 +198,69 @@ test("relay source on a player client cannot broadcast for others", async () => 
   eq(ctl.current.isGMClient, false);
   ctl.current.report("nethtari", true);
   eq(w.gm.mgr.isSpeaking("nethtari"), false);
+});
+
+// ---- keepalive / timeout ----------------------------------------------------
+
+function tickAll(w, clock) {
+  for ( const c of Object.values(w) ) c.mgr.tick(clock.t);
+}
+
+test("keepalive: a long speech keeps the speaker lit everywhere (resent every 2 s)", () => {
+  const clock = {t: 0};
+  const w = makeWorld("mic", clock);
+  w.bob.mgr.report("bob", true, {source: "mic", broadcast: true});
+  for ( clock.t = 250; clock.t <= 20000; clock.t += 250 ) tickAll(w, clock);
+  eq(w.gm.mgr.isSpeaking("bob"), true, "still speaking after 20 s");
+  eq(w.nethtari.mgr.isSpeaking("bob"), true);
+  const keepalives = w.bob.sent.filter(m => m.speaking).length - 1;
+  ok(keepalives >= 9 && keepalives <= 10, `about one keepalive per 2 s, got ${keepalives}`);
+});
+
+test("keepalive stops once the speaker stops", () => {
+  const clock = {t: 0};
+  const w = makeWorld("mic", clock);
+  w.bob.mgr.report("bob", true, {source: "mic", broadcast: true});
+  clock.t = 1000;
+  w.bob.mgr.report("bob", false, {source: "mic", broadcast: true});
+  const before = w.bob.sent.length;
+  for ( clock.t = 1250; clock.t <= 10000; clock.t += 250 ) tickAll(w, clock);
+  eq(w.bob.sent.length, before, "no messages after stop");
+});
+
+test("timeout: a crashed sender (no stop, no keepalive) goes silent after ~5 s on receivers", () => {
+  const clock = {t: 0};
+  const w = makeWorld("mic", clock);
+  w.bob.mgr.report("bob", true, {source: "mic", broadcast: true});
+  // bob's tab dies: bob never ticks again; the others keep ticking
+  for ( clock.t = 250; clock.t < 5000; clock.t += 250 ) { w.gm.mgr.tick(clock.t); w.nethtari.mgr.tick(clock.t); }
+  eq(w.gm.mgr.isSpeaking("bob"), true, "still lit before 5 s");
+  clock.t = 5000;
+  const r = w.gm.mgr.tick(clock.t);
+  deepEq(r.expired, ["bob"]);
+  eq(w.gm.mgr.isSpeaking("bob"), false);
+  w.nethtari.mgr.tick(clock.t);
+  eq(w.nethtari.mgr.isSpeaking("bob"), false);
+});
+
+test("timeout applies to relayed users; the relay host's keepalives hold them on", () => {
+  const clock = {t: 0};
+  const w = makeWorld("discord", clock);
+  w.gm.mgr.report("nethtari", true, {source: "discord", broadcast: true});
+  for ( clock.t = 250; clock.t <= 12000; clock.t += 250 ) tickAll(w, clock);
+  eq(w.bob.mgr.isSpeaking("nethtari"), true, "held on by GM keepalives");
+  // relay host disappears
+  for ( ; clock.t <= 18000; clock.t += 250 ) { w.bob.mgr.tick(clock.t); w.nethtari.mgr.tick(clock.t); }
+  eq(w.bob.mgr.isSpeaking("nethtari"), false, "dropped after the relay went quiet");
+  eq(w.nethtari.mgr.isSpeaking("nethtari"), false);
+});
+
+test("timeout never drops a user this client reports locally (own mic, Foundry A/V)", () => {
+  const clock = {t: 0};
+  const w = makeWorld("foundry", clock);
+  w.gm.mgr.report("nethtari", true, {source: "foundry", broadcast: false});
+  for ( clock.t = 250; clock.t <= 30000; clock.t += 250 ) w.gm.mgr.tick(clock.t);
+  eq(w.gm.mgr.isSpeaking("nethtari"), true);
 });
 
 run("manager.test.mjs");

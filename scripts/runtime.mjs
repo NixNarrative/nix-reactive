@@ -15,5 +15,8 @@ export const runtime = {
   registry: null,
   visuals: null,
   onMicSettingsChanged: null,
-  onMicDeviceChanged: null
+  onMicDeviceChanged: null,
+  ticker: null,
+  /** The running Discord relay source, if that source is active. */
+  relay: null
 };

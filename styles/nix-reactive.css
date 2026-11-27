@@ -1,6 +1,11 @@
 /* Nix Reactive */
 .nix-reactive-config legend i { margin-right: 0.25em; }
 
+.nix-reactive-discord-linking .nix-reactive-roster { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+.nix-reactive-discord-linking .nix-reactive-roster code { font-size: 0.85em; }
+.nix-reactive-discord-linking .nix-reactive-relay-status { font-weight: bold; }
+.nix-reactive-discord-linking select.nix-reactive-pick { flex: 0 0 40%; }
+
 .nix-reactive-mic-setup .window-content { gap: 0.5rem; }
 .nix-reactive-mic-setup .nix-reactive-meter-row {
   display: flex;
@@ -40,6 +45,11 @@
   background: #444;
   border: 1px solid rgba(255, 255, 255, 0.25);
   transition: background 80ms, box-shadow 80ms;
+}
+.nix-reactive-mic-setup .nix-reactive-live {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 .nix-reactive-mic-setup .nix-reactive-light.on {
   background: #6cf06c;

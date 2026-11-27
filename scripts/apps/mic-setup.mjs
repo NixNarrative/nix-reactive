@@ -2,6 +2,7 @@ import {MODULE_ID, SETTINGS} from "../constants.mjs";
 import {MicMonitor} from "../audio/mic-monitor.mjs";
 import {SpeakingDetector, sensitivityToThresholdDb} from "../core/speaking-detector.mjs";
 import {MIC_ATTACK_MS} from "../sources/mic.mjs";
+import {runtime} from "../runtime.mjs";
 
 const {ApplicationV2} = foundry.applications.api;
 
@@ -75,6 +76,11 @@ export class MicSetupApp extends ApplicationV2 {
         <div class="nix-reactive-meter"><div class="bar"></div><div class="threshold"></div></div>
         <span class="nix-reactive-light" data-tooltip="${esc(t("SpeakingLight"))}"></span>
       </div>
+      <div class="nix-reactive-live">
+        <span class="nix-reactive-light live" data-tooltip="${esc(t("LiveLight"))}"></span>
+        <span class="nix-reactive-live-text"></span>
+      </div>
+      <p class="notification warning nix-reactive-suspended" hidden>${esc(t("Suspended"))}</p>
       <footer class="form-footer">
         <button type="submit"><i class="fa-solid fa-floppy-disk"></i> ${esc(t("Save"))}</button>
       </footer>`;
@@ -95,11 +101,40 @@ export class MicSetupApp extends ApplicationV2 {
     this.element.querySelector('[name="deviceId"]')?.addEventListener("change", () => {
       if ( this.#monitor ) this.#startTest();   // restart the test on the new device
     });
+    // Live state of the REAL speaking source (what everyone else sees), refreshed while the window is open.
+    clearInterval(this.#statusTimer);
+    this.#statusTimer = setInterval(() => this.#updateLiveStatus(), 200);
+    this.#updateLiveStatus();
   }
 
   async _onClose(options) {
+    clearInterval(this.#statusTimer);
+    this.#statusTimer = null;
     await this.#stopTest();
     return super._onClose?.(options);
+  }
+
+  #statusTimer = null;
+
+  #updateLiveStatus() {
+    const el = this.element;
+    if ( !el ) return;
+    const t = k => game.i18n.localize(`NIXREACTIVE.MicSetup.${k}`);
+    const source = runtime.controller?.current ?? null;
+    const status = source?.status ?? null;          // MicSource (or the Discord fallback mic) exposes .status
+    const portraitTalking = !!runtime.manager?.isSpeaking(game.user.id);
+    let text;
+    if ( !source ) text = t("LiveOff");
+    else if ( !status ) text = game.i18n.format("NIXREACTIVE.MicSetup.LiveOther", {source: source.id});
+    else if ( status.muted ) text = t("LiveMuted");
+    else if ( !status.running ) text = t("LiveNoMic");
+    else text = portraitTalking ? t("LiveTalking") : t("LiveQuiet");
+    if ( source && !status ) text += ` ${portraitTalking ? t("LiveTalking") : t("LiveQuiet")}`;
+    el.querySelector(".nix-reactive-live-text").textContent = text;
+    el.querySelector(".nix-reactive-light.live")?.classList.toggle("on", portraitTalking);
+    const suspended = !!status?.suspended || !!this.#monitor?.suspended;
+    const hint = el.querySelector(".nix-reactive-suspended");
+    if ( hint ) hint.hidden = !suspended;
   }
 
   #formValues() {

@@ -50,6 +50,20 @@ export function buildApi() {
       return runtime.registry.register(SourceClass);
     },
 
+    /** Discord relay state on this client (host, alive, fallback, extension status, roster), or null. */
+    relay() {
+      const r = runtime.relay;
+      if ( !r ) return null;
+      const s = r.state;
+      return {
+        ...s,
+        hostName: s.hostId ? (game.users.get(s.hostId)?.name ?? s.hostId) : null,
+        extension: r.extension,
+        roster: r.roster,
+        fallbackMic: !!r.fallbackMic
+      };
+    },
+
     get manager() { return runtime.manager; },
     get visuals() { return runtime.visuals; },
     get source() { return runtime.controller?.current ?? null; }

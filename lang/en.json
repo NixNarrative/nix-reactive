@@ -2,13 +2,48 @@
   "NIXREACTIVE": {
     "Source": {
       "foundry": "Foundry voice chat",
-      "mic": "Mic only (talk on Discord)"
+      "mic": "Mic only (talk on Discord)",
+      "discord": "Discord (StreamKit relay)"
+    },
+    "Relay": {
+      "YouAreHost": "Nix Reactive: this client is now the Discord relay host.",
+      "Lost": "Nix Reactive: the Discord relay is down (no relay host with StreamKit connected). Portraits won't react until it's back.",
+      "LostFallback": "Nix Reactive: the Discord relay is down. Players' browsers switched to Mic only until it's back.",
+      "Back": "Nix Reactive: the Discord relay is back."
+    },
+    "Linking": {
+      "Title": "Nix Reactive: Discord linking",
+      "Intro": "Enter each person's Discord user ID, or pick them from the people the relay has seen in the voice channel. Only linked users' portraits react to Discord.",
+      "NotActive": "The speaking source is not \"Discord (StreamKit relay)\", so there is no relay right now. You can still enter IDs.",
+      "Host": "Relay host: {host} ({alive}).",
+      "Alive": "StreamKit connected",
+      "NotAlive": "StreamKit NOT connected",
+      "NoHost": "No relay host: no GM browser with the Nix Reactive Relay extension is connected.",
+      "Users": "Foundry users",
+      "IdPlaceholder": "Discord user ID",
+      "Pick": "Pick from voice channel…",
+      "Seen": "Seen in the voice channel",
+      "Unlinked": "not linked",
+      "RosterEmpty": "Nobody seen yet. Is the StreamKit tab open, and is anyone in the voice channel?",
+      "RosterNeedsRelay": "Switch the speaking source to Discord to see who is in the voice channel.",
+      "Refresh": "Refresh",
+      "Save": "Save",
+      "BadIds": "Not saved (a Discord user ID is a long number, digits only): {users}"
     },
     "Settings": {
       "SourceOff": "Off",
       "Source": {
         "Name": "Speaking source",
-        "Hint": "Where speaking comes from. Foundry voice chat: Foundry's own A/V detection (players must use Voice Activity or Push to Talk, not Always On). Mic only: each player's browser listens to its own microphone (levels only, nothing is recorded or sent) and shares start/stop with everyone. Use this when you talk on Discord. Off: portraits stay idle."
+        "Hint": "Where speaking comes from. Foundry voice chat: Foundry's own A/V detection (players must use Voice Activity or Push to Talk, not Always On). Mic only: each player's browser listens to its own microphone (levels only, nothing is recorded or sent) and shares start/stop with everyone. Discord (StreamKit relay): Discord's own speaking indicator, relayed by one GM browser with the Nix Reactive Relay extension (see the README); nobody else needs setup. Off: portraits stay idle."
+      },
+      "DiscordLinking": {
+        "Name": "Discord linking",
+        "Label": "Link Discord users",
+        "Hint": "Which Discord user is which Foundry user (for the Discord source)."
+      },
+      "RelayFallback": {
+        "Name": "If the Discord relay drops, fall back to Mic only",
+        "Hint": "With the Discord source: if no relay host with StreamKit connected is heard for 10 s, the browser of everyone with a linked Discord ID (except the relay host) starts listening to its own mic until the relay is back."
       },
       "IdleBrightness": {
         "Name": "Idle brightness",
@@ -80,7 +115,15 @@
       "MutedHint": "Stop your portrait reacting, e.g. while muted on Discord. You can also bind a key in Configure Controls.",
       "Test": "Test mic",
       "StopTest": "Stop test",
-      "SpeakingLight": "Lights up while you count as talking",
+      "SpeakingLight": "Test: lights up while you count as talking",
+      "LiveLight": "Your portrait right now, as everyone sees it",
+      "LiveOff": "Speaking source is Off.",
+      "LiveOther": "Speaking source: {source}.",
+      "LiveMuted": "Your mic is muted: your portrait won't react.",
+      "LiveNoMic": "Your mic is not running (blocked, unplugged, or not started yet).",
+      "LiveTalking": "Your portrait: TALKING.",
+      "LiveQuiet": "Your portrait: quiet.",
+      "Suspended": "Your browser has paused audio until you interact with the page: click anywhere in Foundry.",
       "Save": "Save"
     },
     "Keybinding": {
