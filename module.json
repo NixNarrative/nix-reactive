@@ -1,0 +1,20 @@
+{
+  "id": "nix-reactive",
+  "title": "Nix Reactive",
+  "description": "Character portrait tokens react when their player talks: dim/light up, talking-image swap and a bounce. Client-side visuals only (no document updates). Speaking from Foundry voice chat or each player's own mic (for groups who talk on Discord).",
+  "version": "0.1.0",
+  "authors": [{"name": "Nix"}],
+  "compatibility": {"minimum": "13", "verified": "14"},
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/nix-reactive.css"],
+  "languages": [{"lang": "en", "name": "English", "path": "lang/en.json"}],
+  "socket": true,
+  "relationships": {
+    "recommends": [
+      {"id": "lib-wrapper", "type": "module", "reason": "Used to hook Foundry's voice-chat speaking detection without conflicts. Works without it."}
+    ]
+  },
+  "url": "https://github.com/NixNarrative/nix-reactive",
+  "manifest": "https://github.com/NixNarrative/nix-reactive/releases/latest/download/module.json",
+  "download": "https://github.com/NixNarrative/nix-reactive/releases/download/v0.1.0/module.zip"
+}

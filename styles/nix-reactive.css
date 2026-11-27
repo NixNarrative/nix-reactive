@@ -1,0 +1,47 @@
+/* Nix Reactive */
+.nix-reactive-config legend i { margin-right: 0.25em; }
+
+.nix-reactive-mic-setup .window-content { gap: 0.5rem; }
+.nix-reactive-mic-setup .nix-reactive-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.nix-reactive-mic-setup .nix-reactive-meter-row button { flex: 0 0 auto; width: auto; }
+.nix-reactive-mic-setup .nix-reactive-meter {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+.nix-reactive-mic-setup .nix-reactive-meter .bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #3a8f4c, #8fd16a 70%, #e3c14a);
+  transition: width 50ms linear;
+}
+.nix-reactive-mic-setup .nix-reactive-meter .threshold {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: #ff6a3d;
+}
+.nix-reactive-mic-setup .nix-reactive-light {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #444;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  transition: background 80ms, box-shadow 80ms;
+}
+.nix-reactive-mic-setup .nix-reactive-light.on {
+  background: #6cf06c;
+  box-shadow: 0 0 8px #6cf06c;
+}

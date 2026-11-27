@@ -1,0 +1,105 @@
+{
+  "NIXREACTIVE": {
+    "Source": {
+      "foundry": "Foundry voice chat",
+      "mic": "Mic only (talk on Discord)"
+    },
+    "Settings": {
+      "SourceOff": "Off",
+      "Source": {
+        "Name": "Speaking source",
+        "Hint": "Where speaking comes from. Foundry voice chat: Foundry's own A/V detection (players must use Voice Activity or Push to Talk, not Always On). Mic only: each player's browser listens to its own microphone (levels only, nothing is recorded or sent) and shares start/stop with everyone. Use this when you talk on Discord. Off: portraits stay idle."
+      },
+      "IdleBrightness": {
+        "Name": "Idle brightness",
+        "Hint": "Brightness of portraits whose player is not talking (1 = full). Talking portraits go to full brightness."
+      },
+      "FadeMs": {
+        "Name": "Fade time (ms)",
+        "Hint": "How long the dim / light-up fade takes."
+      },
+      "BounceMode": {
+        "Name": "Bounce",
+        "Hint": "A short hop and scale pop when the player talks.",
+        "off": "Off",
+        "once": "Once when they start talking",
+        "loop": "Loop while talking"
+      },
+      "BounceStrength": {
+        "Name": "Bounce strength (%)",
+        "Hint": "How high the hop and how big the pop are."
+      },
+      "BounceSpeed": {
+        "Name": "Bounce speed",
+        "Hint": "1 = a 0.36 s hop. Higher is faster."
+      },
+      "MicSetup": {
+        "Name": "Microphone setup",
+        "Label": "Mic setup & test",
+        "Hint": "Choose your microphone, set sensitivity and test it with a live level meter (used by the \"Mic only\" source)."
+      },
+      "MicSensitivity": {
+        "Name": "Mic sensitivity",
+        "Hint": "Higher = quieter speech counts as talking. Lower it if keyboard noise or background sound lights your portrait."
+      },
+      "MicReleaseMs": {
+        "Name": "Mic hang time (ms)",
+        "Hint": "How long you must be quiet before your portrait goes idle. Keeps it lit between words."
+      },
+      "DisableForMe": {
+        "Name": "Disable reactive portraits for me",
+        "Hint": "Turns off all portrait effects on this browser only. Everyone else still sees them, and your own mic still reports."
+      },
+      "Debug": {
+        "Name": "Debug logging",
+        "Hint": "Log speaking changes and rejected socket messages to the browser console."
+      }
+    },
+    "TokenConfig": {
+      "Legend": "Reactive Portrait",
+      "Enabled": "Enable",
+      "EnabledHint": "This token reacts when its linked user talks (dim / light up, talking image, bounce). Visual only, on each client; the token itself is never changed.",
+      "User": "Linked user",
+      "UserAuto": "Automatic (player whose character this is, else the actor's owner)",
+      "UserHint": "Whose voice drives this portrait. Pick yourself (GM) for a GM portrait.",
+      "TalkingImage": "Talking image",
+      "TalkingImageHint": "Shown while talking. Blank: uses <image-name>-talking.<ext> from the same folder if it exists, otherwise no swap (dim and bounce still work)."
+    },
+    "MicSetup": {
+      "Title": "Nix Reactive: Microphone setup",
+      "Privacy": "Your browser only measures how loud your mic is. Nothing is recorded, stored or sent; other players only receive \"started talking\" / \"stopped talking\".",
+      "NotMicSource": "The GM's speaking source is not \"Mic only\" right now, so these settings are not in use. You can still test.",
+      "Device": "Microphone",
+      "DefaultDevice": "Browser default",
+      "Microphone": "Microphone",
+      "DeviceHint": "Use the same mic you talk into on Discord. Names appear after you allow mic access (press Test).",
+      "Sensitivity": "Sensitivity",
+      "Release": "Hang time (ms)",
+      "ReleaseHint": "Quiet time before you count as stopped.",
+      "Muted": "Mute (don't react)",
+      "MutedHint": "Stop your portrait reacting, e.g. while muted on Discord. You can also bind a key in Configure Controls.",
+      "Test": "Test mic",
+      "StopTest": "Stop test",
+      "SpeakingLight": "Lights up while you count as talking",
+      "Save": "Save"
+    },
+    "Keybinding": {
+      "ToggleMute": {
+        "Name": "Toggle mic mute (Nix Reactive)",
+        "Hint": "Stop / resume your portrait reacting to your mic."
+      }
+    },
+    "Info": {
+      "Muted": "Nix Reactive: your mic is muted (portrait won't react).",
+      "Unmuted": "Nix Reactive: your mic is live.",
+      "ClickToStartMic": "Nix Reactive: click anywhere on the page to start mic detection."
+    },
+    "Warn": {
+      "FoundryAVDisabled": "Nix Reactive: speaking source is \"Foundry voice chat\" but Foundry's Audio/Video is disabled, so nobody will react. Enable A/V or switch to \"Mic only\".",
+      "FoundryAVAlwaysOn": "Nix Reactive: your Foundry voice mode is \"Always On\", which never reports speaking. Switch it to Voice Activity or Push to Talk in Audio/Video settings.",
+      "NoMicSupport": "Nix Reactive: this browser has no microphone support. Your portrait won't react.",
+      "MicDenied": "Nix Reactive: microphone access was blocked, so your portrait won't react. Allow the mic for this site (lock icon in the address bar), then reload.",
+      "MicFailed": "Nix Reactive: could not start the microphone ({error})."
+    }
+  }
+}
